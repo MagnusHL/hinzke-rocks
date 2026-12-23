@@ -2,7 +2,7 @@
 
 Personal-Branding-Website von Magnus Hinzke.
 
-- **Framework**: Astro 5 (statisch)
+- **Framework**: Astro 6 (statisch)
 - **Design**: Catppuccin Latte
 - **Fonts**: JetBrains Mono + Inter (self-hosted)
 - **Deployment**: Dokploy (nginx)
