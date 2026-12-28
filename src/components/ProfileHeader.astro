@@ -1,5 +1,4 @@
 ---
-import TypeWriter from './TypeWriter.astro';
 import SocialLinks from './SocialLinks.astro';
 ---
 
@@ -13,14 +12,14 @@ import SocialLinks from './SocialLinks.astro';
       height="160"
     />
     <div class="profile-text">
-      <h1>Magnus Hinzke</h1>
-      <TypeWriter
-        words={['IT-Infrastruktur', 'Digitalisierung', 'Geschäftsführung', 'Automatisierung', 'Linux seit 25+ Jahren']}
-      />
+      <h1>
+        <span class="profile-kicker">Magnus Hinzke · Lübeck</span>
+        Ich führe eine Druckerei und baue die Software dafür selbst.
+      </h1>
       <p class="profile-pitch">
-        Unternehmer aus Lübeck. 40+ Jahre Druckbranche, 25+ Jahre Linux,
-        15+ Jahre Geschäftsführung. Die seltene Kombination: Admin + CEO.
+        Seit 2003 im Familienbetrieb, seit 2009 in der Leitung. Linux seit den Neunzigern.
       </p>
+      <p class="profile-more"><a href="/ueber-mich">Die Geschichte dahinter <span aria-hidden="true">→</span></a></p>
       <SocialLinks />
     </div>
   </div>
@@ -28,12 +27,12 @@ import SocialLinks from './SocialLinks.astro';
 
 <style>
   .profile {
-    padding: var(--spacing-2xl) 0 var(--spacing-xl);
+    padding: var(--spacing-xl) 0 var(--spacing-lg);
   }
 
   .profile-content {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--spacing-xl);
   }
 
@@ -46,33 +45,52 @@ import SocialLinks from './SocialLinks.astro';
     flex-shrink: 0;
   }
 
+  .profile-kicker {
+    display: block;
+    line-height: 1.6;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    letter-spacing: 0.04em;
+    margin-bottom: var(--spacing-sm);
+  }
+
   .profile-text h1 {
-    font-size: 2.75rem;
-    margin-bottom: var(--spacing-xs);
+    font-size: clamp(1.75rem, 4.2vw, 2.75rem);
+    line-height: 1.2;
+    max-width: 24ch;
+    text-wrap: balance;
   }
 
   .profile-pitch {
     font-size: 1.1rem;
     color: var(--color-text-secondary);
-    max-width: 560px;
+    max-width: 58ch;
     margin-top: var(--spacing-md);
     line-height: 1.7;
   }
 
+  .profile-more {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: var(--spacing-md);
+  }
+
   @media (max-width: 768px) {
-    .profile-content {
-      flex-direction: column;
-      text-align: center;
-      gap: var(--spacing-lg);
+    .profile {
+      padding-top: var(--spacing-lg);
     }
 
-    .profile-text h1 {
-      font-size: 2rem;
+    .profile-content {
+      flex-direction: column;
+      gap: var(--spacing-md);
     }
 
     .profile-img {
-      width: 120px;
-      height: 120px;
+      width: 96px;
+      height: 96px;
     }
 
     .profile-pitch {

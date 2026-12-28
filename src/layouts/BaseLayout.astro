@@ -7,7 +7,7 @@ interface Props {
 
 const {
   title,
-  description = 'Magnus Hinzke — IT-Infrastruktur, Digitalisierung & Geschäftsführung. Unternehmer aus Lübeck.',
+  description = 'Private Seite von Magnus Hinzke aus Lübeck.',
   ogImage = '/images/magnus-hinzke.webp',
 } = Astro.props;
 
@@ -57,7 +57,7 @@ import BackToTop from '../components/BackToTop.astro';
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Magnus Hinzke",
-      "jobTitle": "Geschäftsführer & IT-Infrastruktur",
+      "jobTitle": "Geschäftsführer",
       "url": "https://hinzke.rocks",
       "image": new URL(ogImage, Astro.site).toString(),
       "sameAs": [
@@ -178,7 +178,9 @@ import BackToTop from '../components/BackToTop.astro';
     --color-text-muted: var(--ctp-overlay1);
     --color-border: var(--ctp-surface0);
     --color-accent: var(--ctp-sky);
-    --color-accent-hover: var(--ctp-sapphire);
+    --color-accent-hover: var(--ctp-blue);
+    /* Sky ist als Schriftfarbe auf hellem Grund zu blass, daher ein dunklerer Ton für Links */
+    --color-link: #0872a8;
 
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -239,7 +241,7 @@ import BackToTop from '../components/BackToTop.astro';
   h3 { font-size: 1.25rem; }
 
   a {
-    color: var(--color-accent);
+    color: var(--color-link);
     text-decoration: none;
     transition: color 0.2s;
   }
@@ -256,12 +258,22 @@ import BackToTop from '../components/BackToTop.astro';
 
   /* === Sections === */
   .section {
-    padding: var(--spacing-2xl) 0;
+    padding: var(--spacing-xl) 0;
   }
 
   .section-title {
     margin-bottom: var(--spacing-lg);
     font-size: 1.75rem;
+  }
+
+  .section-title:has(+ .section-lead) {
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .section-lead {
+    color: var(--color-text-secondary);
+    max-width: 62ch;
+    margin-bottom: var(--spacing-lg);
   }
 
   /* === Responsive === */
@@ -275,7 +287,7 @@ import BackToTop from '../components/BackToTop.astro';
     }
 
     .section {
-      padding: var(--spacing-xl) 0;
+      padding: var(--spacing-lg) 0;
     }
   }
 </style>

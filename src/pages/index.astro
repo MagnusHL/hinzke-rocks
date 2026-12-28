@@ -1,139 +1,222 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProfileHeader from '../components/ProfileHeader.astro';
-import PillarCard from '../components/PillarCard.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import TechBadges from '../components/TechBadges.astro';
+
+// Bewusst knapp: nur die Hauptprojekte, ohne Unterprojekte und ohne Stand von heute.
+// Die Reihenfolge ist die Rangfolge. Details stehen auf den verlinkten Seiten.
+const projects = [
+  {
+    name: 'hinzke.digital',
+    url: 'https://hinzke.digital',
+    text: 'Mein Projekt für Software, KI und alles, was nicht Druck ist.',
+  },
+  {
+    name: 'hinzke.de',
+    url: 'https://hinzke.de',
+    text: 'Die Druckerei in Lübeck. Hier bin ich Geschäftsführer.',
+  },
+];
+
+const archive = [
+  { year: '2026', name: 'FlowBoost', url: 'https://www.flowboost.ai/', text: 'KI-Content-Werkzeug, ein Stück begleitet' },
+  { year: '2024', name: 'Hanse Graphics', text: 'Übernommen und in der Druckerei aufgegangen' },
+  { year: '2022', name: 'Druckerei aus Ahrensburg', text: 'Mit Inhaber und Kunden integriert' },
+  { year: '2009', name: 'RC-Park Lübeck e.V.', url: 'https://rc-park-hl.de/', text: 'Modellbau-Verein, gegründet' },
+  { year: '~2003', name: 'Galactic Tales', url: 'https://galactic-tales.eu', text: 'MMO-Browsergame, Server und Team' },
+];
+
+const fields = [
+  {
+    tone: 'druckerei',
+    title: 'Betrieb führen',
+    text: 'Eine Druckerei mit kleinem Team. Angebot, Einkauf, Produktion, Zahlen und die Entscheidung, was man weglässt.',
+  },
+  {
+    tone: 'digital',
+    title: 'Software bauen',
+    text: 'Fehlt das passende Werkzeug, baue ich es. Erst für den eigenen Laden, dann für andere.',
+  },
+  {
+    tone: 'infra',
+    title: 'Infrastruktur betreiben',
+    text: 'Linux seit den Neunzigern. Server, Netz und Dienste laufen in eigener Hand.',
+  },
+];
 ---
 
-<BaseLayout title="Magnus Hinzke — IT-Infrastruktur, Digitalisierung & Geschäftsführung">
+<BaseLayout title="Magnus Hinzke">
   <ProfileHeader />
 
-  <!-- Drei Säulen -->
+  <section class="section">
+    <h2 class="section-title">Projekte</h2>
+    <ul class="projects">
+      {projects.map((project) => (
+        <li>
+          <a class="project-name" href={project.url} target="_blank" rel="noopener">
+            {project.name} <span aria-hidden="true">↗</span>
+          </a>
+          <p>{project.text}</p>
+        </li>
+      ))}
+    </ul>
+
+    <h3 class="archive-title">Archiv</h3>
+    <ul class="archive">
+      {archive.map((item) => (
+        <li>
+          <span class="archive-year">{item.year}</span>
+          {item.url ? (
+            <a class="archive-name" href={item.url} target="_blank" rel="noopener">{item.name}</a>
+          ) : (
+            <span class="archive-name">{item.name}</span>
+          )}
+          <span class="archive-text">{item.text}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
   <section class="section">
     <h2 class="section-title">Was ich mache</h2>
-    <div class="pillars-grid">
-      <PillarCard
-        title="IT-Infrastruktur & Systemadministration"
-        icon=">"
-        pitch="Seit dem Amiga 2000 an der Kommandozeile. Kernkompetenz seit 30+ Jahren. Server aufsetzen, Netzwerke konfigurieren, Dienste deployen — im Schlaf."
-        accentColor="var(--ctp-teal)"
-        tags={['Linux', 'Docker', 'Proxmox VE', 'Hetzner Cloud', 'Dokploy', 'Traefik', 'Cloudflare', 'SSH', 'Bash', 'Uptime Kuma', 'Matomo', 'Metabase']}
-      >
-        <ul>
-          <li><strong>Server & Virtualisierung</strong> — Proxmox VE, Hetzner Cloud, Dokploy, Docker Compose</li>
-          <li><strong>Netzwerk & DNS</strong> — Cloudflare (DNS, CDN, WAF, Zero Trust), UniFi, Technitium DNS</li>
-          <li><strong>Linux</strong> — SuSE, RedHat, Ubuntu/Debian, Bash-Scripting</li>
-          <li><strong>Monitoring</strong> — Uptime Kuma, Matomo, SerpBear, Metabase</li>
-          <li><strong>Self-Hosted</strong> — n8n, FreeScout, Listmonk, Paperless-ngx, Roundcube, Twenty CRM, POS-Displays</li>
-        </ul>
-      </PillarCard>
-
-      <PillarCard
-        title="Digitalisierung & Automatisierung"
-        icon=">"
-        pitch="Vom Auftrag bis zur Lieferung durchautomatisiert. Produktive n8n-Workflows, Shopware-Shop mit Custom Plugins, ERP-Integration über mehrere Systeme."
-        accentColor="var(--ctp-sky)"
-        tags={['n8n', 'Shopware', 'Obility ERP', 'ReFast', 'LexOffice', 'DATEV', 'GoCardless', 'Stripe', 'OpenAI API', 'Claude API', 'Enfocus Switch', 'callas pdfToolbox']}
-      >
-        <ul>
-          <li><strong>Workflow-Automation</strong> — Debitoren-Management, Newsletter-Pipeline, Notification Hub, Vertriebsautomation</li>
-          <li><strong>E-Commerce</strong> — Shopware mit Custom Plugins, Store API, SEO-Automation</li>
-          <li><strong>ERP-Integration</strong> — Obility, ReFast, LexOffice, DATEV</li>
-          <li><strong>Druckvorstufe</strong> — Enfocus Switch, callas pdfToolbox, Farbmanagement, PDF-Automation</li>
-          <li><strong>Change Management</strong> — Switch-zu-n8n Migration, Microsoft-365-zu-All-Inkl, WordPress-zu-Astro</li>
-        </ul>
-      </PillarCard>
-
-      <PillarCard
-        title="Geschäftsführer-Perspektive"
-        icon=">"
-        pitch="Einen Betrieb führen heißt: Alles gleichzeitig. Finanzen, Personal, Vertrieb, Produktion — und nebenbei die IT modernisieren."
-        accentColor="var(--ctp-peach)"
-        tags={['BWA', 'Liquiditätsplanung', 'DATEV', 'E-Commerce', 'Sponsoring', 'SEO', 'B2B-Vertrieb']}
-      >
-        <ul>
-          <li><strong>Unternehmensführung</strong> — Volker Hinzke GmbH, durchautomatisiert — was andere mit deutlich mehr Leuten machen</li>
-          <li><strong>Finanzen</strong> — BWA-Analyse, Liquiditätsplanung (Tidely), DATEV-Abstimmung</li>
-          <li><strong>Vertrieb & Marketing</strong> — E-Commerce, Sponsoring, Newsletter, SEO</li>
-          <li><strong>Auftragsabwicklung</strong> — Anfrage bis Archivierung durchautomatisiert</li>
-        </ul>
-      </PillarCard>
+    <div class="fields">
+      {fields.map((field) => (
+        <article class={`field tone-${field.tone}`}>
+          <h3>{field.title}</h3>
+          <p>{field.text}</p>
+        </article>
+      ))}
     </div>
   </section>
-
-  <!-- Projekte -->
-  <section class="section">
-    <h2 class="section-title">Projekte & Ventures</h2>
-    <div class="projects-grid">
-      <ProjectCard
-        title="Flowboost"
-        description="AI Content Agents. Automatisierte Content-Erstellung mit KI."
-        url="https://www.flowboost.ai/"
-        accentColor="var(--ctp-peach)"
-        features={['AI Content Agents', 'Automatisierte Erstellung', 'Mitarbeit']}
-      />
-      <ProjectCard
-        title="Hinzke Digital"
-        description="Digitale Produkte und KI-Automatisierung für den Mittelstand. Weniger Handarbeit, mehr Ergebnis."
-        url="https://hinzke.digital"
-        accentColor="var(--ctp-sky)"
-        features={['KI-Module & Automatisierung', 'IT & Prozessoptimierung', 'Webseiten & Portale', 'Kein Vendor Lock-in']}
-      />
-      <ProjectCard
-        title="Hanse Graphics"
-        description="Textildruck und Veredelung. 2022 akquiriert und in die Volker Hinzke GmbH integriert."
-        accentColor="var(--ctp-teal)"
-        features={['Textildruck', 'Veredelung', 'B2B & Vereine', 'Teil der Hinzke-Gruppe']}
-      />
-      <ProjectCard
-        title="Volker Hinzke GmbH"
-        description="Druckerei seit 1982. Lean und durchdigitalisiert — variabler Datendruck, Reprographie, Medienproduktion, Textildruck und Werbetechnik."
-        url="https://hinzke.de"
-        accentColor="var(--ctp-blue)"
-        features={['E-Commerce mit Shopware', 'Textildruck & Veredelung integriert', 'Automatisiert statt aufgebläht']}
-      />
-      <ProjectCard
-        title="RC-Park Lübeck e.V."
-        description="2009 als Gründungsvorsitzender ins Leben gerufen. Modellbau-Verein für ferngesteuerte Autos, Boote und Flugzeuge."
-        url="https://rc-park-hl.de/"
-        accentColor="var(--ctp-green)"
-        features={['RC-Modellbau', 'Vereinsgründer', 'Community']}
-      />
-      <ProjectCard
-        title="Galactic Tales"
-        description="MMO-Browsergame mit persistentem Universum. Serveradministration, Versionsverwaltung eingeführt und das Entwicklerteam zusammengebracht."
-        url="https://galactic-tales.eu"
-        accentColor="var(--ctp-lavender)"
-        features={['Browsergame', 'Serveradministration', 'Teamaufbau']}
-      />
-    </div>
-  </section>
-
-  <!-- Tech-Stack -->
-  <TechBadges />
-
 </BaseLayout>
 
 <style>
-  .pillars-grid {
+  .tone-druckerei { --tone: var(--ctp-peach); }
+  .tone-digital { --tone: var(--ctp-sky); }
+  .tone-infra { --tone: var(--ctp-teal); }
+
+  /* === Projekte === */
+  .projects,
+  .archive {
+    list-style: none;
+  }
+
+  .projects li {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-md) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .projects li:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .project-name {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .project-name:hover {
+    color: var(--color-link);
+  }
+
+  .project-name span {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  .projects p {
+    color: var(--color-text-secondary);
+  }
+
+  .archive-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    margin: var(--spacing-lg) 0 var(--spacing-sm);
+  }
+
+  .archive li {
+    display: grid;
+    grid-template-columns: 4rem 12rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--spacing-md);
+    padding: 0.3rem 0;
+    font-size: 0.9rem;
+  }
+
+  .archive-year {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+
+  .archive-name {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  a.archive-name {
+    color: var(--color-link);
+  }
+
+  a.archive-name:hover {
+    color: var(--color-accent-hover);
+  }
+
+  .archive-text {
+    color: var(--color-text-secondary);
+  }
+
+  /* === Was ich mache === */
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--spacing-lg);
   }
 
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--spacing-md);
+  .field {
+    border-top: 3px solid var(--tone);
+    padding-top: var(--spacing-md);
+  }
+
+  .field h3 {
+    font-size: 1.1rem;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .field p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
   }
 
   @media (max-width: 768px) {
-    .pillars-grid {
+    .projects li {
       grid-template-columns: 1fr;
+      gap: var(--spacing-xs);
     }
 
-    .projects-grid {
+    .project-name {
+      font-size: 1.15rem;
+    }
+
+    .archive li {
+      grid-template-columns: 3.25rem minmax(0, 1fr);
+      gap: 0 var(--spacing-sm);
+    }
+
+    .archive-text {
+      grid-column: 2;
+    }
+
+    .fields {
       grid-template-columns: 1fr;
     }
   }

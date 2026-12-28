@@ -2,96 +2,27 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Timeline from '../components/Timeline.astro';
 
-const timelineEntries = [
-  {
-    year: '2024+',
-    title: 'Digitale Transformation',
-    description: 'Alles auf den Prüfstand. Von Enfocus Switch zu n8n, von Microsoft zu Self-Hosted, von analog zu automatisiert. Der Umbau läuft.',
-  },
-  {
-    year: '2022',
-    title: 'Hanse Graphics integriert',
-    description: 'Textildruck und Veredelung als neue Sparte in die Gruppe geholt.',
-  },
-  {
-    year: '2020',
-    title: '100% Gesellschafter',
-    description: 'Volker Hinzke GmbH komplett übernommen. Mein Laden, meine Verantwortung.',
-  },
-  {
-    year: '2019',
-    title: 'Kind Nummer drei',
-    description: 'Jetzt ist die Mannschaft komplett.',
-  },
-  {
-    year: '2014',
-    title: 'Kind Nummer zwei',
-    description: 'Das Haus wird lauter, das Leben voller.',
-  },
-  {
-    year: '2010',
-    title: 'Kind Nummer eins',
-    description: 'Ab jetzt wird alles anders (und besser).',
-  },
-  {
-    year: '2009',
-    title: 'Geschäftsführung übernommen',
-    description: 'Einstieg in die Volker Hinzke GmbH. Gleichzeitig: RC-Park Lübeck e.V. gegründet — weil man ja sonst nichts zu tun hat.',
-  },
-  {
-    year: '2005',
-    title: 'Heirat',
-    description: 'Geheiratet — seitdem ein Team.',
-  },
-  {
-    year: '~2003',
-    title: 'Galactic Tales',
-    description: 'MMO-Browsergame mitentwickelt. Serverinfrastruktur, Versionsverwaltung und Technik.',
-  },
-  {
-    year: '1999',
-    title: 'Wehrdienst',
-    description: 'Grundwehrdienst. Disziplin, Struktur und die Erkenntnis, dass Befehle nicht immer Sinn ergeben.',
-  },
-  {
-    year: '1998',
-    title: 'Praktikum beim Internet Service Provider',
-    description: 'Linux, HTML, erste richtige Server-Erfahrung. Der Grundstein für alles was danach kam.',
-  },
-  {
-    year: '~1994',
-    title: 'Erste PCs & Linux',
-    description: '486er, dann SuSE Linux und RedHat. Die Faszination für die Kommandozeile war geboren.',
-  },
-  {
-    year: '~1989',
-    title: 'Amiga 2000 + BASIC',
-    description: 'Der Einstieg. Erst Spiele, dann "Wie funktioniert das?" — und dann BASIC-Programme tippen.',
-  },
-  {
-    year: '1979',
-    title: 'Geboren in Lübeck',
-    description: 'Hansestadt, Marzipan, Ostsee. Hier aufgewachsen, hier geblieben.',
-  },
-];
 ---
 
 <BaseLayout
   title="Über mich — Magnus Hinzke"
-  description="Der Mensch hinter der Technik. Vom Amiga 2000 zur Geschäftsführung — eine Lübecker Geschichte."
+  description="Der Mensch hinter der Technik. Eine Lübecker Geschichte."
 >
   <section class="section">
     <h1>Über mich</h1>
     <p class="intro">
       Ich bin kein klassischer IT-Mensch und kein klassischer Geschäftsführer.
-      Ich bin beides — und das macht den Unterschied. Hier die Geschichte dahinter.
+      Ich bin beides, und das macht den Unterschied. Hier die Geschichte dahinter.
     </p>
     <img src="/images/magnus-ueber-mich.webp" alt="Magnus Hinzke" class="about-image" width="800" height="533" />
   </section>
 
-  <section class="section">
+  <section class="section" id="timeline">
     <h2 class="section-title">Timeline</h2>
-    <Timeline entries={timelineEntries} />
+    <p class="section-lead">
+      Von 1979 bis heute. Lange passiert alle paar Jahre etwas, dann wird es dicht.
+    </p>
+    <Timeline />
   </section>
 
   <section class="section">
@@ -100,7 +31,7 @@ const timelineEntries = [
       <div class="interest">
         <h3>RC-Modellbau</h3>
         <p>
-          Ferngesteuerte Autos, Boote, Flugzeuge. RC-Park Lübeck e.V. gegründet.
+          Ferngesteuerte Autos, Boote, Flugzeuge. 2009 den RC-Park Lübeck e.V. gegründet.
           Wenn es einen Motor hat und ferngesteuert ist, bin ich dabei.
         </p>
       </div>
@@ -177,7 +108,7 @@ const timelineEntries = [
   .interest h3 {
     font-size: 1rem;
     margin-bottom: var(--spacing-sm);
-    color: var(--color-accent);
+    color: var(--color-text);
   }
 
   .interest p {

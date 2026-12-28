@@ -1,123 +1,439 @@
 ---
-interface TimelineEntry {
-  year: string;
-  title: string;
-  description?: string;
+import { sorted, eras, categories, monthNames, type TimelineEntry } from '../data/timeline';
+
+const firstYear = Math.min(...sorted.map((e) => e.year));
+const lastYear = Math.max(...sorted.map((e) => e.year));
+const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
+
+const byYear = new Map<number, TimelineEntry[]>();
+for (const entry of sorted) {
+  byYear.set(entry.year, [...(byYear.get(entry.year) ?? []), entry]);
 }
 
-interface Props {
-  entries: TimelineEntry[];
-}
+// Jahre mit Einträgen, neueste zuerst, nach Epochen gruppiert
+const eraGroups = eras.map((era) => ({
+  ...era,
+  years: [...byYear.keys()].filter((y) => y >= era.from && y <= era.to).sort((a, b) => b - a),
+}));
 
-const { entries } = Astro.props;
+const axisLabels = [1980, 1990, 2000, 2010, 2020].filter((y) => y >= firstYear && y <= lastYear);
+const col = (year: number) => year - firstYear + 1;
+const catKeys = Object.keys(categories) as (keyof typeof categories)[];
 ---
 
-<div class="timeline">
-  {entries.map((entry) => (
-    <div class="timeline-entry">
-      <div class="timeline-marker">
-        <span class="timeline-year">{entry.year}</span>
-        <span class="timeline-dot"></span>
-      </div>
-      <div class="timeline-content">
-        <h3>{entry.title}</h3>
-        {entry.description && <p>{entry.description}</p>}
-      </div>
+<div class="tl" data-filter="alle">
+  <div class="tl-filter" role="group" aria-label="Timeline filtern">
+    <button type="button" class="chip" data-set="alle" aria-pressed="true">Alles</button>
+    {catKeys.map((key) => (
+      <button type="button" class="chip" data-set={key} aria-pressed="false">
+        <span class={`swatch cat-${key}`}></span>{categories[key]}
+      </button>
+    ))}
+  </div>
+
+  <!-- Dichte: jeder Punkt ein Eintrag, eine Spalte pro Jahr -->
+  <figure class="density">
+    <div class="density-plot" style={`--cols:${years.length}`}>
+      {years.map((year) => {
+        const list = byYear.get(year) ?? [];
+        return list.length ? (
+          <a class="density-col" href={`#jahr-${year}`} aria-label={`${year}: ${list.length} ${list.length === 1 ? 'Eintrag' : 'Einträge'}`}>
+            {[...list].reverse().map((entry) => (
+              <span class={`dot cat-${entry.cat}`} data-cat={entry.cat}></span>
+            ))}
+          </a>
+        ) : (
+          <span class="density-col" aria-hidden="true"></span>
+        );
+      })}
     </div>
+    <div class="density-axis" style={`--cols:${years.length}`} aria-hidden="true">
+      {axisLabels.map((year) => (
+        <span style={`grid-column:${col(year)}`}>{year}</span>
+      ))}
+      <span class="axis-now" style={`grid-column:${col(lastYear)}`}>{lastYear}</span>
+    </div>
+    <figcaption>Jeder Punkt ist ein Eintrag, jede Spalte ein Jahr. Ein Klick springt ins Jahr.</figcaption>
+  </figure>
+
+  {eraGroups.map((era) => (
+    <section class="era">
+      <header class="era-head">
+        <span class="era-range">{era.from} – {era.to === lastYear ? 'heute' : era.to}</span>
+        <h3>{era.title}</h3>
+        <p>{era.text}</p>
+      </header>
+
+      {era.years.map((year) => {
+        const list = byYear.get(year) ?? [];
+        const approx = list.every((e) => e.approx);
+        return (
+          <div class="year" id={`jahr-${year}`}>
+            <div class="year-label">
+              <span class="year-num">{approx ? '~' : ''}{year}</span>
+              {list.length > 2 && <span class="year-count">{list.length} Einträge</span>}
+            </div>
+            <ol class="year-entries">
+              {list.map((entry) => (
+                <li class="entry" data-cat={entry.cat}>
+                  <span class={`entry-dot cat-${entry.cat}`} aria-hidden="true"></span>
+                  <div class="entry-body">
+                    <p class="entry-meta">
+                      {entry.month && <span>{monthNames[entry.month - 1]}</span>}
+                      {entry.approx && !approx && <span>ungefähr</span>}
+                      <span class={`entry-cat cat-${entry.cat}`}>{categories[entry.cat]}</span>
+                    </p>
+                    <h4>{entry.title}</h4>
+                    {entry.text && <p class="entry-text">{entry.text}</p>}
+                    {entry.url && (
+                      <a class="entry-link" href={entry.url} target="_blank" rel="noopener">
+                        {entry.urlLabel ?? entry.url} <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        );
+      })}
+    </section>
   ))}
 </div>
 
+<script>
+  const root = document.querySelector<HTMLElement>('.tl');
+  root?.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      root.dataset.filter = chip.dataset.set ?? 'alle';
+      root.querySelectorAll('.chip').forEach((other) => {
+        other.setAttribute('aria-pressed', String(other === chip));
+      });
+    });
+  });
+</script>
+
 <style>
-  .timeline {
-    position: relative;
-    padding-left: 120px;
+  .tl {
+    --cat-druckerei: var(--ctp-peach);
+    --cat-digital: var(--ctp-sky);
+    --cat-leben: var(--ctp-green);
+    --rail: 7.5rem;
   }
 
-  .timeline::before {
-    content: '';
-    position: absolute;
-    left: 105px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background-color: var(--color-border);
-  }
+  .cat-druckerei { --cat: var(--cat-druckerei); }
+  .cat-digital { --cat: var(--cat-digital); }
+  .cat-leben { --cat: var(--cat-leben); }
 
-  .timeline-entry {
-    position: relative;
-    padding-bottom: var(--spacing-lg);
+  /* === Filter === */
+  .tl-filter {
     display: flex;
-    align-items: flex-start;
-  }
-
-  .timeline-marker {
-    position: absolute;
-    left: -120px;
-    display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
   }
 
-  .timeline-year {
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-family: var(--font-mono);
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--color-accent);
-    width: 60px;
-    text-align: right;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
   }
 
-  .timeline-dot {
+  .chip:hover {
+    border-color: var(--ctp-surface2);
+    color: var(--color-text);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .chip:focus-visible,
+  .density-col:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .swatch {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--cat);
+  }
+
+  /* === Dichte === */
+  .density {
+    background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .density-plot,
+  .density-axis {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+
+  .density-plot {
+    align-items: end;
+    min-height: 9rem;
+    border-bottom: 2px solid var(--color-border);
+    padding-bottom: 3px;
+  }
+
+  .density-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    height: 100%;
+    border-radius: 4px;
+  }
+
+  a.density-col:hover {
+    background: var(--color-bg-secondary);
+  }
+
+  .dot {
+    width: min(100% - 2px, 10px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--cat);
+    transition: opacity 0.2s;
+  }
+
+  .density-axis {
+    margin-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+  }
+
+  .density-axis span {
+    grid-row: 1;
+    width: 0;
+    display: flex;
+    justify-content: center;
+    justify-self: center;
+    white-space: nowrap;
+  }
+
+  .density-axis .axis-now {
+    color: var(--color-text);
+    font-weight: 600;
+    justify-content: flex-end;
+    justify-self: end;
+  }
+
+  .density figcaption {
+    margin-top: var(--spacing-md);
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  /* === Epochen === */
+  .era + .era {
+    margin-top: var(--spacing-xl);
+  }
+
+  .era-head {
+    margin-bottom: var(--spacing-lg);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .era-range {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .era-head h3 {
+    font-size: 1.35rem;
+    margin-top: 0.15rem;
+  }
+
+  .era-head p {
+    color: var(--color-text-secondary);
+    max-width: 56ch;
+    margin-top: var(--spacing-xs);
+  }
+
+  /* === Jahre === */
+  .year {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    scroll-margin-top: var(--spacing-lg);
+  }
+
+  .year + .year {
+    margin-top: var(--spacing-md);
+  }
+
+  .year-label {
+    position: sticky;
+    top: var(--spacing-md);
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    padding-top: 0.55rem;
+  }
+
+  .year-num {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .year-count {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+  }
+
+  .year-entries {
+    list-style: none;
+    border-left: 2px solid var(--color-border);
+  }
+
+  .entry {
+    position: relative;
+    padding: 0.55rem 0 0.55rem var(--spacing-lg);
+  }
+
+  .entry-dot {
+    position: absolute;
+    left: -7px;
+    top: 0.95rem;
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background-color: var(--color-bg);
-    border: 2px solid var(--color-accent);
-    flex-shrink: 0;
-    position: relative;
-    z-index: 1;
+    background: var(--cat);
+    box-shadow: 0 0 0 3px var(--color-bg);
   }
 
-  .timeline-entry:hover .timeline-dot {
-    background-color: var(--color-accent);
+  .entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    line-height: 1.4;
   }
 
-  .timeline-content {
-    padding-left: var(--spacing-lg);
-  }
-
-  .timeline-content h3 {
-    font-size: 1rem;
+  .entry-meta span:first-child:not(.entry-cat) {
+    color: var(--color-text);
     font-weight: 600;
-    margin-bottom: var(--spacing-xs);
   }
 
-  .timeline-content p {
-    font-size: 0.9rem;
+  .entry-cat {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .entry h4 {
+    font-family: var(--font-sans);
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .entry-text {
+    font-size: 0.92rem;
     color: var(--color-text-secondary);
-    line-height: 1.6;
+    line-height: 1.55;
+    max-width: 60ch;
+  }
+
+  .entry-link {
+    display: inline-block;
+    margin-top: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  /* === Filterzustände === */
+  .tl[data-filter='druckerei'] .entry:not([data-cat='druckerei']),
+  .tl[data-filter='digital'] .entry:not([data-cat='digital']),
+  .tl[data-filter='leben'] .entry:not([data-cat='leben']) {
+    display: none;
+  }
+
+  .tl[data-filter='druckerei'] .year:not(:has(.entry[data-cat='druckerei'])),
+  .tl[data-filter='digital'] .year:not(:has(.entry[data-cat='digital'])),
+  .tl[data-filter='leben'] .year:not(:has(.entry[data-cat='leben'])) {
+    display: none;
+  }
+
+  .tl[data-filter='druckerei'] .dot:not([data-cat='druckerei']),
+  .tl[data-filter='digital'] .dot:not([data-cat='digital']),
+  .tl[data-filter='leben'] .dot:not([data-cat='leben']) {
+    opacity: 0.12;
   }
 
   @media (max-width: 768px) {
-    .timeline {
-      padding-left: 80px;
+    .tl {
+      --rail: 4.75rem;
     }
 
-    .timeline::before {
-      left: 68px;
+    .density {
+      padding: var(--spacing-md) var(--spacing-sm) var(--spacing-sm);
     }
 
-    .timeline-marker {
-      left: -80px;
+    .density-plot {
+      min-height: 6.5rem;
     }
 
-    .timeline-year {
-      width: 40px;
-      font-size: 0.75rem;
+    .dot {
+      width: min(100% - 1px, 10px);
     }
 
-    .timeline-content {
+    .density-col {
+      gap: 1px;
+    }
+
+    /* 2020 und das aktuelle Jahr stoßen auf schmalen Schirmen zusammen */
+    .density-axis span:nth-last-child(2) {
+      display: none;
+    }
+
+    .year-num {
+      font-size: 1rem;
+    }
+
+    .year-count {
+      font-size: 0.62rem;
+    }
+
+    .entry {
       padding-left: var(--spacing-md);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot,
+    .chip {
+      transition: none;
     }
   }
 </style>
