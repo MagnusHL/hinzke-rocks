@@ -296,7 +296,7 @@ export const entries: TimelineEntry[] = [
     text: 'Erst Spiele, dann die Frage „Wie funktioniert das?“ und die ersten eigenen Programme.',
   },
   {
-    year: 1982,
+    year: 1981,
     cat: 'druckerei',
     title: 'Der Vater gründet die Druckerei',
     text: 'Volker Hinzke eröffnet in Lübeck einen Reprografie-Betrieb. Gut 20 Jahre später steige ich ein.',
